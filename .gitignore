@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+checkpoints/
+
+# Generated split files (recreated from TinyShakespeare.txt on each run)
+data/train.txt
+data/val.txt
+data/test.txt
