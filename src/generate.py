@@ -80,6 +80,55 @@ def generate(
     return tokenizer.decode(idx[0].tolist())
 
 
+def interactive(
+    model,
+    tokenizer,
+    config,
+    max_new_tokens=300,
+    temperature=0.8,
+    top_k=50,
+):
+    """
+    Simple REPL: read a line, let the model continue it, print the result.
+
+    Note: this is a Shakespeare *completion* model, not a Q&A assistant.
+    It continues whatever you type in Shakespeare's style; it does not
+    answer questions or follow instructions.
+    """
+    print("Interactive generation (Shakespeare completion model).")
+    print("Type some text and the model will continue it.")
+    print("Commands: 'quit' / 'exit' to leave, Ctrl+C to interrupt.\n")
+
+    while True:
+        try:
+            prompt = input("you> ")
+        except (EOFError, KeyboardInterrupt):
+            print("\nbye.")
+            break
+
+        if prompt.strip().lower() in {"quit", "exit"}:
+            print("bye.")
+            break
+
+        if len(prompt) == 0:
+            prompt = "\n"
+
+        text = generate(
+            model,
+            tokenizer,
+            config,
+            prompt=prompt,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+            top_k=top_k,
+        )
+
+        # Show only the freshly generated continuation (the prompt prefix
+        # is the same characters the user just typed).
+        continuation = text[len(prompt):]
+        print(f"gpt>{continuation}\n")
+
+
 def main():
     config = Config()
 

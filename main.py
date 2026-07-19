@@ -2,7 +2,7 @@ import argparse
 
 from src.config import Config
 from src.train import train
-from src.generate import load_model, generate
+from src.generate import load_model, generate, interactive
 from src.evaluate import evaluate_loss
 from src.data_loader import build_tokenizer, create_dataloaders
 
@@ -31,6 +31,22 @@ def run_generate(config, args):
 
     print(text)
     print("-" * 60)
+
+
+def run_chat(config, args):
+    tokenizer = build_tokenizer(config)
+    model = load_model(config)
+
+    print(f"Device: {config.device}\n")
+
+    interactive(
+        model,
+        tokenizer,
+        config,
+        max_new_tokens=args.max_new_tokens,
+        temperature=args.temperature,
+        top_k=args.top_k,
+    )
 
 
 def run_evaluate(config, args):
@@ -70,9 +86,9 @@ def parse_args():
     )
     parser.add_argument(
         "--mode",
-        choices=["train", "generate", "evaluate"],
+        choices=["train", "generate", "evaluate", "chat"],
         default="train",
-        help="What to do (default: train).",
+        help="What to do (default: train). 'chat' is an interactive loop.",
     )
 
     # Generation-only options
@@ -116,6 +132,7 @@ def main():
         "train": run_train,
         "generate": run_generate,
         "evaluate": run_evaluate,
+        "chat": run_chat,
     }
     dispatch[args.mode](config, args)
 
